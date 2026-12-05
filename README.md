@@ -46,9 +46,10 @@ after any content batch lands in the dictionary.
 
 ## Deployment
 
-GitHub Pages, source currently the classic branch build. The move to a GitHub
-Actions deploy (`.github/workflows/`) is pending — switching the Pages source
-flips the live site and happens only on the owner's go.
+GitHub Pages, deployed via GitHub Actions (`.github/workflows/deploy.yml`,
+withastro/action build + deploy-pages). Pages source is "GitHub Actions" —
+deploying is just `git push origin main`; the workflow builds `dist/` and
+publishes it to tarz.cloud.
 
 See `LICENSES.md` for font/audio/screenshot credits, and `SITE_STATUS.md` for
 working state.

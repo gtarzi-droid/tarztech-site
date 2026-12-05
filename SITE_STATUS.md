@@ -1,4 +1,4 @@
-# tarz.cloud site rebuild — status (2026-12-04, session 3)
+# tarz.cloud site rebuild — status (2026-12-04, session 4)
 
 Goal (George approved): modern interactive multi-page site for the Tarztech apps,
 Astro static build, hosted on GitHub Pages at tarz.cloud (this repo). A curated
@@ -72,14 +72,21 @@ Findings fixed:
   down before the Actions deploy exists. George: “don't deploy yet.”
 - Emulator + Metro used for the retake were stopped afterwards; nothing left running.
 
-## Not done (next session, in order)
-1. Deploy (owner's go required): add `.github/workflows/deploy.yml` (withastro/action build,
-   upload-pages-artifact dist, deploy-pages). Pages source is currently classic/branch
-   (`gh api repos/gtarzi-droid/tarztech-site/pages` → build.source null) — must switch to
-   “GitHub Actions” (Settings or `gh api -X PATCH .../pages -f build_type=workflow`); that flips
-   the live site: **only with George's go**, and he reviews on the iPad before pushing.
-2. Push 6566a0a + the session-3 commit only together with the deploy switch (see above).
-   Never run git on two machines at once.
+## Session 4 (2026-12-04) — deployed
+- Preview server run for George's review (dev server, LAN http://192.168.50.125:4321); “looks
+  great” → deployed. Note: `npm` not on PATH in background shells; node via
+  `~/.local/share/mise/installs/node/lts/bin` or `mise x -- npm …`.
+- **Deployed to GitHub Pages via Actions.** `.github/workflows/deploy.yml` (e2bf4ad):
+  withastro/action@v6 build + actions/deploy-pages@v5, triggers on push to main.
+- Pages source switched legacy→workflow (George flipped it in Settings; `gh api -X PATCH
+  .../pages` returns 404 with the gh OAuth token — use the browser or a PAT).
+- Pushed 6566a0a + b80c1bf + e2bf4ad; run 47468512498 succeeded; verified live:
+  `/`, `/shehimo/`, `/dictionary/`, `/keyboard/` all 200 with the new copy.
+- **Deploy from now on = commit + `git push origin main`.** Never run git on two machines
+  at once (Nextcloud syncs `.git`).
+
+## Not done (next session)
+- Nothing pending; site is live. Re-run `node scripts/build-demo.mjs` after content batches.
 
 ## Facts to keep true on the site
 - Audio = synthetic voice from Deacon Albert Tarzi's readings, always labelled.
