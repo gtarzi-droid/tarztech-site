@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/base.astro';
+import Demo from '../components/demo-widget.astro';
+
+const title = 'Syriac Dictionary — Tarztech';
+const description =
+  'Offline Syriac–English–Arabic dictionary for iOS and Android, with a Syriac voice for nearly every word, English and Arabic voice input, and 7,800+ entries reviewed by a fluent reader.';
+---
+
+<Layout title={title} description={description} path="/dictionary">
+  <section class="app-hero">
+    <div class="wrap">
+      <img class="icon" src="/img/dictionary.png" alt="Syriac Dictionary icon" />
+      <div>
+        <h1>Syriac Dictionary</h1>
+        <p>
+          Offline Syriac ⇄ English ⇄ Arabic, with a Syriac voice for nearly every word.
+          Search by typing or by speaking (English and Arabic).
+        </p>
+        <div class="store-links">
+          <a class="btn primary" href="https://apps.apple.com/us/app/syriac-dictionary/id6787978806">App Store</a>
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.gtarzi.syriacdictionary">Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span><b>7,800+</b> words</span>
+    <span><b>5,100+</b> reviewed by a fluent West Syriac reader</span>
+    <span><b>62</b> everyday phrases</span>
+    <span>free, <b>no ads</b>, optional tips</span>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="shots">
+        <img src="/img/dictionary/01-search.webp" alt="Search screen of the Syriac Dictionary app" loading="lazy" decoding="async" />
+        <img src="/img/dictionary/02-entry.webp" alt="A dictionary entry with audio buttons" loading="lazy" decoding="async" />
+        <img src="/img/dictionary/03-phrasebook.webp" alt="The phrasebook tab" loading="lazy" decoding="async" />
+        <img src="/img/dictionary/05-arabic.webp" alt="The app with the Arabic interface" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section">What it does</h2>
+      <ul class="feature-list">
+        <li><b>Fully offline</b><span>The dictionary ships inside the app — no connection, no account, nothing sent anywhere.</span></li>
+        <li><b>A Syriac voice for each word</b><span>Audio rendered from Deacon Albert Tarzi’s readings, clearly labelled as a synthetic voice; a human recording always wins.</span></li>
+        <li><b>Search that forgives spelling</b><span>mshikho, meshiha, mšīḥo — the search finds the word however you write it in Latin letters.</span></li>
+        <li><b>Speak your search</b><span>Voice input for English and Arabic (Syriac speech recognition does not exist yet — the app says so instead of pretending).</span></li>
+        <li><b>Word families by root</b><span>Tap a word’s root to see every entry built from it.</span></li>
+        <li><b>English and Arabic interfaces</b><span>Right-to-left throughout, with a picture guide a first-time user finds on their own.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <Demo max={12} heading="Try the dictionary content right here" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap prose">
+      <h2 class="section">Where the words come from</h2>
+      <p>
+        Entries are built from published Syriac lexicography — Manna’s 2015 dictionary,
+        Payne Smith’s lexicon, Cardahi, Jennings, and Tarzi’s own booklet vocabulary — each entry
+        citing its source. More than 5,100 entries have been checked by <b>Deacon Albert Tarzi</b>,
+        a fluent West Syriac reader, and the demo above shows approved entries only. The
+        transliteration follows how the language is actually pronounced today.
+      </p>
+    </div>
+  </section>
+</Layout>

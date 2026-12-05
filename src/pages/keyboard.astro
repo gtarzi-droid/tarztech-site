@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/base.astro';
+
+const title = 'Syriac Serto Keyboard — Tarztech';
+const description =
+  'A West Syriac (Serto) keyboard for iPhone, iPad and Android with vowel marks, in the Serto Urhoy typeface.';
+---
+
+<Layout title={title} description={description} path="/keyboard">
+  <section class="app-hero">
+    <div class="wrap">
+      <img class="icon" src="/img/keyboard.png" alt="Syriac Serto Keyboard icon" />
+      <div>
+        <h1>Syriac Serto Keyboard</h1>
+        <p>
+          Type Syriac anywhere — messages, notes, search — with full vowel marks,
+          in the Serto Urhoy typeface designed by Fr. Joseph Tarzi.
+        </p>
+        <div class="store-links">
+          <a class="btn primary" href="https://apps.apple.com/us/app/syriacserto/id6786892397">App Store</a>
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.tarzi.serto">Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="shots">
+        <img src="/img/keyboard/iphone-2-keyboard.webp" alt="The Serto keyboard on iPhone" loading="lazy" decoding="async" />
+        <img src="/img/keyboard/iphone-3-vowels.webp" alt="The vowel-mark layer of the keyboard" loading="lazy" decoding="async" />
+        <img src="/img/keyboard/iphone-1-home.webp" alt="The Syriac Serto app home screen" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section">What it does</h2>
+      <ul class="feature-list">
+        <li><b>Works in every app</b><span>Once enabled in your system settings, type Serto in Messages, Mail, Notes or anything else.</span></li>
+        <li><b>Full vowel marks</b><span>The complete West Syriac vowel set is one long-press away, laid out where you expect it.</span></li>
+        <li><b>The real typeface</b><span>Meltho “Serto Urhoy”, shipped unmodified with Beth Mardutho’s permission.</span></li>
+        <li><b>A companion to the dictionary</b><span>The Syriac Dictionary can walk you through installing and switching to the keyboard when you want to type an answer.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap prose">
+      <h2 class="section">Privacy</h2>
+      <p>
+        The keyboard collects nothing. What you type stays on your device.
+        Read the <a href="https://gtarzi-droid.github.io/syriac-serto-privacy/">privacy policy</a>
+        or write to <a href="mailto:tarztech@gmail.com">tarztech@gmail.com</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

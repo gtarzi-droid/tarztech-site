@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+}
+const { title, description, path } = Astro.props;
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/dictionary', label: 'Dictionary' },
+  { href: '/keyboard', label: 'Serto Keyboard' },
+  { href: '/shehimo', label: 'Shehimo' },
+  { href: 'https://learn.tarz.cloud', label: 'Learn Syriac', external: true },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/keyboard.png" />
+    <meta property="og:image" content={new URL('/img/dictionary.png', Astro.site)} />
+    <link rel="preload" href="/fonts/SyrCOMUrhoy.otf" as="font" type="font/otf" crossorigin />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/"><span class="syr">ܬܲܪܙܬܶܟ݂</span>Tarztech</a>
+        <nav class="site-nav">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© 2026 Tarztech</span>
+        <a href="mailto:tarztech@gmail.com">tarztech@gmail.com</a>
+        <a href="https://gtarzi-droid.github.io/syriac-dictionary-privacy/">Dictionary privacy</a>
+        <a href="https://gtarzi-droid.github.io/syriac-dictionary-privacy/support.html">Dictionary support</a>
+        <a href="https://gtarzi-droid.github.io/syriac-serto-privacy/">Keyboard privacy</a>
+        <a href="https://gtarzi-droid.github.io/syriac-serto-privacy/support.html">Keyboard support</a>
+        <span class="fine">
+          Syriac text is set in Serto Urhoy by Fr. Joseph Tarzi (Beth Mardutho Meltho fonts, unmodified —
+          <a href="/fonts/meltho-license.txt">license</a>). Audio samples are a synthetic Syriac voice made
+          from Deacon Albert Tarzi’s recorded readings.
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

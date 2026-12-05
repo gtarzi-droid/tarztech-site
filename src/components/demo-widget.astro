@@ -1,0 +1,125 @@
+---
+interface Props {
+  max?: number;
+  heading?: string;
+}
+const { max = 10, heading = 'Look up a word right here' } = Astro.props;
+---
+
+<section class="demo" data-max={max}>
+  <div class="demo-head">
+    <h3>{heading}</h3>
+    <span class="tag">from the live dictionary content</span>
+    <input type="search" placeholder="Search — try “peace”, “book”, mshikho, or ܡܠܟܐ…" aria-label="Search Syriac words" />
+  </div>
+  <ol></ol>
+  <p class="empty" hidden>No match — try a shorter word fragment.</p>
+  <p class="demo-note">
+    Every word shown here is an approved dictionary entry. The audio is a <b>synthetic Syriac voice</b>
+    made from Deacon Albert Tarzi’s recorded readings; the full app carries audio for nearly every word.
+  </p>
+</section>
+
+<script>
+  const root = document.querySelector('.demo');
+  const list = root.querySelector('ol');
+  const input = root.querySelector('input[type=search]');
+  const emptyNote = root.querySelector('.empty');
+  const max = Number(root.dataset.max || 10);
+
+  // Entries store fully vocalized Syriac (marks U+0730–U+074A, lineola U+0331);
+  // people type bare consonant skeletons. Strip the marks from both sides so
+  // ܡܠܟܐ finds ܡܰܠܟܳܐ, like the app's forgiving search. Built from code points
+  // because literal combining marks don't survive copy/paste reliably.
+  const stripMarks = (s) =>
+    [...(s || '')]
+      .filter((c) => {
+        const k = c.codePointAt(0);
+        return !((k >= 0x730 && k <= 0x74a) || (k >= 0x300 && k <= 0x36f));
+      })
+      .join('')
+      .normalize('NFC');
+  const norm = (s) => stripMarks(s).toLowerCase().trim();
+  let all = [];
+  let currentAudio = null;
+
+  fetch('/demo/demo.json')
+    .then((r) => r.json())
+    .then((data) => {
+      all = [...data.words, ...data.phrases];
+      render(pickOfDay(all));
+    });
+
+  // Deterministic "word of the day" spread: same set all day, changes daily.
+  function pickOfDay(items) {
+    const day = Math.floor(Date.now() / 86400000);
+    const step = Math.max(1, Math.floor(items.length / max));
+    const start = day % step;
+    const out = [];
+    for (let i = start; i < items.length && out.length < max; i += step) out.push(items[i]);
+    return out;
+  }
+
+  let debounce;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const q = norm(input.value);
+      if (!q) return render(pickOfDay(all));
+      const starts = [];
+      const contains = [];
+      for (const w of all) {
+        const s = norm(w.s);
+        const t = norm(w.t);
+        const e = norm(w.e);
+        const a = norm(w.a);
+        if (s.startsWith(q) || t.startsWith(q) || e.startsWith(q)) starts.push(w);
+        else if (s.includes(q) || t.includes(q) || e.includes(q) || a.includes(q)) contains.push(w);
+      }
+      const found = starts.concat(contains);
+      emptyNote.hidden = found.length > 0;
+      render(found.slice(0, max));
+    }, 120);
+  });
+
+  function render(items) {
+    list.textContent = '';
+    for (const w of items) {
+      const li = document.createElement('li');
+
+      const btn = document.createElement('button');
+      btn.className = 'play';
+      btn.type = 'button';
+      btn.textContent = '▶';
+      btn.setAttribute('aria-label', 'Play ' + w.t);
+      btn.addEventListener('click', () => {
+        if (currentAudio) currentAudio.pause();
+        currentAudio = new Audio('/demo/audio/' + w.c);
+        currentAudio.onended = () => btn.classList.remove('playing');
+        currentAudio.onpause = () => btn.classList.remove('playing');
+        btn.classList.add('playing');
+        currentAudio.play();
+      });
+
+      const syr = document.createElement('span');
+      syr.className = 'syr';
+      syr.textContent = w.s;
+
+      const translit = document.createElement('span');
+      translit.className = 'translit';
+      translit.textContent = w.t + (w.p ? ' · ' + w.p : '');
+
+      const en = document.createElement('span');
+      en.className = 'en';
+      en.textContent = w.e;
+
+      const ar = document.createElement('span');
+      ar.className = 'ar';
+      ar.dir = 'rtl';
+      ar.textContent = w.a;
+
+      li.append(btn, syr, translit, en, ar);
+      list.append(li);
+    }
+  }
+</script>

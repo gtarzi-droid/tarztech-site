@@ -1,0 +1,119 @@
+---
+import Layout from '../layouts/base.astro';
+import Demo from '../components/demo-widget.astro';
+
+const title = 'Tarztech — apps for the Syriac language';
+const description =
+  'Tarztech makes apps for Syriac (Serto): an offline Syriac–English–Arabic dictionary with audio, a Serto keyboard, a prayer book companion, and a Learn Syriac course.';
+---
+
+<Layout title={title} description={description} path="/">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Apps for the Syriac language.</h1>
+        <p class="lede">
+          A dictionary, a keyboard, a prayer book and a course — built for West Syriac
+          (Serto) readers, working offline, free of ads.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="/dictionary">Syriac Dictionary</a>
+          <a class="btn" href="/keyboard">Syriac Serto Keyboard</a>
+          <a class="btn" href="/shehimo">Shehimo</a>
+        </div>
+      </div>
+      <div class="word-card">
+        <span class="syr">ܫܠܳܡܳܐ</span>
+        <span class="translit">shlomo</span>
+        <div class="gloss">peace · <span class="ar" dir="rtl">سلام</span></div>
+        <button class="play-btn" type="button" id="hero-play">▶ Hear it</button>
+        <p class="voice-note">Synthetic voice, from Deacon Albert Tarzi’s readings</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span><b>7,800+</b> dictionary entries</span>
+    <span><b>5,100+</b> reviewed by a fluent West Syriac reader</span>
+    <span><b>62</b> everyday phrases</span>
+    <span>fully <b>offline</b></span>
+    <span>free, <b>no ads</b></span>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section">The apps</h2>
+      <div class="card-grid">
+        <a class="card" href="/dictionary">
+          <img class="icon" src="/img/dictionary.png" alt="" />
+          <div>
+            <h3>Syriac Dictionary</h3>
+            <p>Offline Syriac ⇄ English ⇄ Arabic, with a Syriac voice for nearly every word and English/Arabic voice input.</p>
+            <span class="badge">iOS + Android · live</span>
+          </div>
+        </a>
+        <a class="card" href="/keyboard">
+          <img class="icon" src="/img/keyboard.png" alt="" />
+          <div>
+            <h3>Syriac Serto Keyboard</h3>
+            <p>Type Syriac with vowel marks anywhere on your phone, in the Serto Urhoy typeface.</p>
+            <span class="badge">iOS + Android · live</span>
+          </div>
+        </a>
+        <a class="card" href="/shehimo">
+          <img class="icon" src="/img/shehimo.png" alt="" />
+          <div>
+            <h3>Shehimo</h3>
+            <p>The Syriac Orthodox prayer book and Holy Qurbono companion: daily hours, feasts, chants.</p>
+            <span class="badge">Coming soon to stores</span>
+          </div>
+        </a>
+        <a class="card" href="https://learn.tarz.cloud">
+          <img class="icon" src="/img/learn.png" alt="" />
+          <div>
+            <h3>Learn Syriac</h3>
+            <p>A free interactive course: read and write Syriac Aramaic (Serto), from a book written for self-taught learners.</p>
+            <span class="badge">learn.tarz.cloud</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <Demo max={8} heading="Look up a word right here" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap prose">
+      <h2 class="section">Why we build this way</h2>
+      <p>
+        No TTS engine speaks Syriac, so every pronunciation in our apps is a real recording —
+        ours are rendered from <b>Deacon Albert Tarzi’s</b> readings and always labelled as such.
+        No speech recognition exists for Syriac, so voice input is honestly English and Arabic only.
+        Dictionary entries cite their sources, and every word on the site you can hear has been
+        <b>approved by a fluent reviewer</b>.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    // Look the hero word's clip up from the demo data — the audio filenames are
+    // content hashes and change when entries change, so never hardcode one.
+    const btn = document.getElementById('hero-play');
+    let clip = null;
+    fetch('/demo/demo.json')
+      .then((r) => r.json())
+      .then((data) => {
+        const w = [...data.words, ...data.phrases].find((x) => x.t === 'shlomo');
+        if (w) clip = '/demo/audio/' + w.c;
+      })
+      .catch(() => {})
+      .finally(() => { btn.disabled = !clip; });
+    btn.addEventListener('click', () => {
+      if (clip) new Audio(clip).play();
+    });
+  </script>
+</Layout>

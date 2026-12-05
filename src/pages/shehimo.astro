@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/base.astro';
+
+const title = 'Shehimo — Tarztech';
+const description =
+  'A Syriac Orthodox prayer book and Holy Qurbono companion: the daily hours, the church calendar, prayers reviewed by a fluent West Syriac reader, and Beth Gazo chants.';
+---
+
+<Layout title={title} description={description} path="/shehimo">
+  <section class="app-hero">
+    <div class="wrap">
+      <img class="icon" src="/img/shehimo.png" alt="Shehimo icon" />
+      <div>
+        <h1>Shehimo <span class="badge">Coming soon to stores</span></h1>
+        <p>
+          The Syriac Orthodox prayer book (Shḥimo) and Holy Qurbono companion:
+          the daily hours, the feasts and fasts of the church year, and chants
+          of the Beth Gazo — fully offline, free of ads.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="shots">
+        <img src="/img/shehimo/01-today.webp" alt="The Shehimo Today screen with the season banner and prayer suggestions" loading="lazy" decoding="async" />
+        <img src="/img/shehimo/03-item-detail.webp" alt="A prayer shown in Syriac with transliteration, English and Arabic" loading="lazy" decoding="async" />
+        <img src="/img/shehimo/05-chant-player.webp" alt="The chant player following the text line by line" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section">What it does</h2>
+      <ul class="feature-list">
+        <li><b>A Today screen for the church day</b><span>Season banner, the nearest hour with a Pray-now button, and suggestions ranked by today's feast — each labeled “because today is…”.</span></li>
+        <li><b>The full liturgical calendar</b><span>Fixed feasts and fasts, plus Pascha-reckoned movables, with a two-week strip of upcoming feasts.</span></li>
+        <li><b>A real reader</b><span>Services with their rubrics, Syriac with transliteration, English and Arabic, and independent font scaling for the Syriac and Latin text.</span></li>
+        <li><b>Chant player with follow-along</b><span>Play, scrub, change speed, and follow the text line by line, even in the background.</span></li>
+        <li><b>Beth Gazo melodies</b><span>The Beth Gazo collection chanted by Fr. Joseph Tarzi — browse the library and download what you need over chants.tarz.cloud.</span></li>
+        <li><b>Your Prayer Rule</b><span>Bookmark prayers into a favorites list you can reorder, and keep a built-in glossary of liturgical terms close at hand.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap prose">
+      <h2 class="section">The texts, and who checked them</h2>
+      <p>
+        Shehimo carries standard Syriac Orthodox liturgical texts,
+        <b>checked against the official church texts by Deacon Albert Tarzi</b>,
+        a fluent West Syriac reader. Every Syriac word is fully vocalized and set in
+        Serto Urhoy by Fr. Joseph Tarzi. The chants are recorded by Fr. Joseph Tarzi.
+      </p>
+      <p>
+        Like our other apps: fully offline, free, no ads. The optional chant downloads
+        are the only network calls the app makes, and it collects nothing.
+        Read the <a href="https://gtarzi-droid.github.io/shehimo-privacy/">privacy policy</a>
+        or write to <a href="mailto:tarztech@gmail.com">tarztech@gmail.com</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

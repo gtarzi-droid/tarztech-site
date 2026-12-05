@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/base.astro';
+
+const title = 'Page not found — Tarztech';
+const description = 'This page does not exist. Back to tarz.cloud.';
+---
+
+<Layout title={title} description={description} path="/404">
+  <section class="block">
+    <div class="wrap">
+      <div class="word-card notfound">
+        <span class="syr">ܫܠܳܡܳܐ</span>
+        <span class="translit">shlomo</span>
+        <div class="gloss">peace</div>
+        <h1>404 — this page slipped away.</h1>
+        <p>
+          Take a breath, then head back to somewhere that exists.
+        </p>
+        <div class="hero-cta" style="justify-content: center;">
+          <a class="btn primary" href="/">Tarztech home</a>
+          <a class="btn" href="/dictionary">Syriac Dictionary</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .notfound {
+    max-width: 460px;
+    margin: 40px auto 0;
+  }
+  .notfound h1 {
+    font-size: 1.4rem;
+    letter-spacing: -0.01em;
+    margin: 22px 0 6px;
+  }
+  .notfound p {
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+</style>
