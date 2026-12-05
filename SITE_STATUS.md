@@ -1,4 +1,4 @@
-# tarz.cloud site rebuild — status (2026-12-04, session 2)
+# tarz.cloud site rebuild — status (2026-12-04, session 3)
 
 Goal (George approved): modern interactive multi-page site for the Tarztech apps,
 Astro static build, hosted on GitHub Pages at tarz.cloud (this repo). A curated
@@ -56,20 +56,30 @@ Findings fixed:
   dist) was deleted before the rebuild — George said ignore it, but it would have been
   published by the deploy action; it's regenerable from that project if needed.
 
+## Session 3 (2026-12-04) — docs, copy fixes, screenshot retake
+- Dark mode: George runs his browser in dark mode — **looks good**. Item closed.
+- `README.md` + `LICENSES.md` written (build commands via `mise x`, demo pipeline, honesty rules;
+  font/audio/screenshot/source licensing tables).
+- `src/pages/shehimo.astro` copy fixed to match current store copy: the chant-player bullet no longer
+  claims every recording follows the text line by line (only ones with timed sync do); alt text for
+  shot 05 updated to the Beth Gazo player.
+- **Shot 05 retaken** as the Beth Gazo player from a release build on the headless emulator
+  (Tekso D'KooKalya-01, real Fr. Joseph Tarzi recording, credit line, no dev-client gear, no
+  “Awaiting review” banner). The old debug dev-client install had to be uninstalled first — its
+  signature didn't match the release APK (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); fresh seed is fine.
+- Committed locally as **6566a0a** (Astro rebuild: pages, demo widget, assets, README/LICENSES).
+  **NOT pushed** — Pages still serves from the branch, so pushing the new tree would take tarz.cloud
+  down before the Actions deploy exists. George: “don't deploy yet.”
+- Emulator + Metro used for the retake were stopped afterwards; nothing left running.
+
 ## Not done (next session, in order)
-1. **Shehimo screenshots need a decision from George**: the staged `public/img/shehimo/05-chant-player.webp`
-   shows the “Awaiting review” banner and *placeholder timed tones* — shehimo session 4b already
-   replaced that claim in store copy and said screenshot #3 should be retaken (Beth Gazo player).
-   Either retake screenshots from the current build or accept the honest-but-awkward shot.
-2. Dark mode has never been seen rendered — check on iPad (CSS is variable-based, likely fine).
-3. `README.md` + `LICENSES.md` for this repo (font unmodified+notice, demo clips synthetic/labelled,
-   screenshots from the app repos).
-4. Deploy: add `.github/workflows/deploy.yml` (withastro/action build, upload-pages-artifact dist,
-   deploy-pages). Pages source is currently classic/branch (`gh api repos/gtarzi-droid/tarztech-site/pages`
-   → build.source null) — must switch to “GitHub Actions” (Settings or `gh api -X PATCH .../pages
-   -f build_type=workflow`); that flips the live site: **only with George's go**, and he reviews on
-   the iPad before pushing.
-5. Nothing committed yet — commits/push only after George's go. Never run git on two machines at once.
+1. Deploy (owner's go required): add `.github/workflows/deploy.yml` (withastro/action build,
+   upload-pages-artifact dist, deploy-pages). Pages source is currently classic/branch
+   (`gh api repos/gtarzi-droid/tarztech-site/pages` → build.source null) — must switch to
+   “GitHub Actions” (Settings or `gh api -X PATCH .../pages -f build_type=workflow`); that flips
+   the live site: **only with George's go**, and he reviews on the iPad before pushing.
+2. Push 6566a0a + the session-3 commit only together with the deploy switch (see above).
+   Never run git on two machines at once.
 
 ## Facts to keep true on the site
 - Audio = synthetic voice from Deacon Albert Tarzi's readings, always labelled.
