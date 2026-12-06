@@ -1,0 +1,147 @@
+---
+// Mirrors the letters page of the real Serto keyboard app
+// (syriac-keyboard-app-and-font, ios/Keyboard/SyriacLayout.swift — read-only):
+// vowel-mark row on top, then the phonetic QWERTY-mapped consonant rows.
+// Marks are shown on a dotted circle (U+25CC) like the app does; the inserted
+// text is only the combining mark, so it attaches to the letter before it.
+const markRow = [
+  { ins: 'ܰ', label: 'a',  name: 'Ptaḥa' },
+  { ins: 'ܳ', label: 'o',  name: 'Zqapha' },
+  { ins: 'ܶ', label: 'e',  name: 'Rbasa' },
+  { ins: 'ܺ', label: 'i',  name: 'Ḥbasa' },
+  { ins: 'ܽ', label: 'u',  name: 'ʿEsasa' },
+  { ins: '̈', label: '¨', name: 'Seyame (plural)' },
+  { ins: 'ܱ', label: '◂', name: 'Qushshaya (hard point)' },
+  { ins: 'ܷ', label: '▹', name: 'Rukkakha (soft point)' },
+  { ins: '̱', label: '—', name: 'Linea below (silences the letter)' },
+];
+const rows = [
+  [
+    { ch: 'ܩ', tr: 'q' }, { ch: 'ܘ', tr: 'w' }, { ch: 'ܥ', tr: 'ʿ' },
+    { ch: 'ܪ', tr: 'r' }, { ch: 'ܬ', tr: 't' }, { ch: 'ܝ', tr: 'y' }, { ch: 'ܦ', tr: 'p' },
+  ],
+  [
+    { ch: 'ܐ', tr: 'a' }, { ch: 'ܣ', tr: 's' }, { ch: 'ܕ', tr: 'd' }, { ch: 'ܓ', tr: 'g' },
+    { ch: 'ܗ', tr: 'h' }, { ch: 'ܚ', tr: 'j' }, { ch: 'ܟ', tr: 'k' }, { ch: 'ܠ', tr: 'l' },
+  ],
+  [
+    { ch: 'ܙ', tr: 'z' }, { ch: 'ܫ', tr: 'x' }, { ch: 'ܨ', tr: 'c' }, { ch: 'ܛ', tr: 'v' },
+    { ch: 'ܒ', tr: 'b' }, { ch: 'ܢ', tr: 'n' }, { ch: 'ܡ', tr: 'm' },
+  ],
+];
+---
+
+<section class="kbd-tryout" data-reveal>
+  <h3>Type Syriac right here</h3>
+  <p class="kbd-lede">
+    This is a simplified version of the real keyboard’s letters page — the same phonetic
+    layout, the same vowel marks on top. Tap keys to build a word; the output is real
+    Unicode Syriac in the Serto Urhoy typeface, and you can copy it anywhere.
+  </p>
+
+  <div class="kbd-screen syr" dir="rtl" aria-live="polite"><span class="kbd-cursor" aria-hidden="true"></span></div>
+
+  <div class="kbd-board">
+    <div class="kbd-row kbd-marks">
+      {markRow.map((k) => (
+        <button class="kbd-key kbd-mark" type="button" data-ins={k.ins} aria-label={k.name}>
+          {/* mark on a dotted circle, set in a font that anchors it correctly (as the app does) */}
+          <span class="cap">{`◌${k.ins}`}</span><span class="kbd-tr">{k.label}</span>
+        </button>
+      ))}
+    </div>
+    {rows.map((row) => (
+      <div class="kbd-row">
+        {row.map((k) => (
+          <button class="kbd-key" type="button" data-ins={k.ch} aria-label={`${k.tr}`}>
+            <span class="syr">{k.ch}</span><span class="kbd-tr">{k.tr}</span>
+          </button>
+        ))}
+      </div>
+    ))}
+    <div class="kbd-row">
+      <button class="kbd-key kbd-wide" type="button" data-act="space" aria-label="Space">space</button>
+      <button class="kbd-key kbd-wide" type="button" data-act="backspace" aria-label="Backspace">⌫ delete</button>
+      <button class="kbd-key kbd-wide" type="button" data-act="clear" aria-label="Clear">clear</button>
+      <button class="kbd-key kbd-wide kbd-copy" type="button" data-act="copy" aria-label="Copy to clipboard">copy</button>
+    </div>
+  </div>
+  <p class="kbd-toast" role="status" hidden>Copied to clipboard ✓</p>
+  <p class="demo-note">
+    The real app adds the full vowel page, long-press letter variants and punctuation —
+    and works system-wide in every app on your phone.
+  </p>
+</section>
+
+<script>
+  const root = document.querySelector('.kbd-tryout');
+  if (root) {
+    const screen = root.querySelector('.kbd-screen');
+    const toast = root.querySelector('.kbd-toast');
+    const board = root.querySelector('.kbd-board');
+    let text = '';
+
+    // Grapheme-aware so backspace removes a letter together with its vowel marks.
+    const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      : null;
+    function backspace() {
+      if (!text) return;
+      if (segmenter) {
+        const segs = [...segmenter.segment(text)];
+        text = segs.slice(0, -1).map((s) => s.segment).join('');
+      } else {
+        text = [...text].slice(0, -1).join('');
+      }
+    }
+
+    function render() {
+      screen.textContent = '';
+      const cur = document.createElement('span');
+      cur.className = 'kbd-cursor';
+      if (text) {
+        const t = document.createTextNode(text);
+        screen.append(t, cur);
+      } else {
+        screen.append(cur);
+      }
+    }
+
+    // Soft synthesized key click (UI feedback only — not Syriac audio).
+    let audioCtx = null;
+    function click() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 620 + Math.random() * 120;
+        g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.07);
+        o.connect(g).connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + 0.08);
+      } catch {}
+    }
+
+    board.addEventListener('click', (e) => {
+      const btn = e.target.closest('.kbd-key');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'backspace') backspace();
+      else if (act === 'clear') text = '';
+      else if (act === 'space') text += ' ';
+      else if (act === 'copy') {
+        navigator.clipboard?.writeText(text).then(() => {
+          toast.hidden = false;
+          setTimeout(() => { toast.hidden = true; }, 1600);
+        }).catch(() => {});
+        return;
+      } else text += btn.dataset.ins || '';
+      click();
+      render();
+    });
+
+    render();
+  }
+</script>

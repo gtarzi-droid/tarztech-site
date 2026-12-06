@@ -1,0 +1,72 @@
+---
+// Deterministic word of the day from the curated demo content — same word for
+// everyone all day, changes at midnight UTC. "Another word" shuffles locally.
+---
+
+<section class="wotd" data-reveal>
+  <div class="wotd-card">
+    <span class="wotd-label">Word of the day</span>
+    <span class="syr wotd-syr" aria-live="polite">…</span>
+    <span class="wotd-translit"></span>
+    <p class="wotd-gloss"></p>
+    <div class="wotd-actions">
+      <button class="play-btn wotd-play" type="button" hidden>▶ Hear it</button>
+      <button class="btn wotd-shuffle" type="button">↻ Another word</button>
+    </div>
+    <p class="voice-note">Synthetic voice, from Deacon Albert Tarzi’s readings</p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector('.wotd');
+  if (root) {
+    const syrEl = root.querySelector('.wotd-syr');
+    const translitEl = root.querySelector('.wotd-translit');
+    const glossEl = root.querySelector('.wotd-gloss');
+    const playBtn = root.querySelector('.wotd-play');
+    const shuffleBtn = root.querySelector('.wotd-shuffle');
+    let all = [];
+    let current = null;
+    let audio = null;
+
+    function show(w) {
+      current = w;
+      syrEl.textContent = w.s;
+      translitEl.textContent = w.t + (w.p ? ' · ' + w.p : '');
+      const ar = w.a ? ` · ` : '';
+      glossEl.innerHTML = '';
+      glossEl.append(document.createTextNode(w.e));
+      if (w.a) {
+        const span = document.createElement('span');
+        span.className = 'ar';
+        span.dir = 'rtl';
+        span.textContent = ar + w.a;
+        glossEl.append(span);
+      }
+      playBtn.hidden = false;
+    }
+
+    fetch('/demo/demo.json')
+      .then((r) => r.json())
+      .then((data) => {
+        all = [...data.words, ...data.phrases].filter((w) => w.c);
+        const day = Math.floor(Date.now() / 86400000);
+        show(all[day % all.length]);
+      })
+      .catch(() => { syrEl.textContent = 'ܫܠܳܡܳܐ'; translitEl.textContent = 'shlomo'; });
+
+    playBtn.addEventListener('click', () => {
+      if (!current) return;
+      if (audio) audio.pause();
+      audio = new Audio('/demo/audio/' + current.c);
+      audio.play();
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      if (!all.length) return;
+      let next = current;
+      while (all.length > 1 && next === current) next = all[Math.floor(Math.random() * all.length)];
+      show(next);
+    });
+  }
+</script>

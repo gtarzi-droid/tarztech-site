@@ -34,7 +34,10 @@ const nav = [
     <link rel="preload" href="/fonts/SyrCOMUrhoy.otf" as="font" type="font/otf" crossorigin />
     <script is:inline>
       // Apply saved theme before first paint; fall back to OS preference.
+      // The `js` class gates the scroll-reveal hidden state so no-JS visitors
+      // still see everything.
       (() => {
+        document.documentElement.classList.add('js');
         try {
           const saved = localStorage.getItem('theme');
           if (saved === 'dark' || saved === 'light') {
@@ -102,5 +105,68 @@ const nav = [
         </span>
       </div>
     </footer>
+
+    <script>
+      // Scroll reveals + animated stat counters. Everything is a no-op for
+      // users who prefer reduced motion (CSS also disables the transitions).
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const revealTargets = document.querySelectorAll('[data-reveal], .word-card, .wotd-card, section.block, .stats');
+      if (reduce || !('IntersectionObserver' in window)) {
+        for (const el of revealTargets) el.classList.add('revealed');
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const en of entries) {
+              if (en.isIntersecting) {
+                en.target.classList.add('revealed');
+                io.unobserve(en.target);
+              }
+            }
+          },
+          { threshold: 0.12 }
+        );
+        for (const el of revealTargets) {
+          // Already on screen at load? Show it immediately — no hidden flash,
+          // no fade for content the visitor sees right away.
+          if (el.getBoundingClientRect().top < innerHeight) {
+            el.classList.add('revealed');
+          } else {
+            io.observe(el);
+          }
+        }
+      }
+
+      // Count-up numbers: <b data-count="7800" data-suffix="+">7,800+</b>
+      const counters = document.querySelectorAll('.stats b[data-count]');
+      function animateCount(el) {
+        const target = Number(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        if (reduce || !target) return;
+        const t0 = performance.now();
+        const dur = 900;
+        const tick = (t) => {
+          const p = Math.min(1, (t - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString('en-US') + (p === 1 ? suffix : '');
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+      if (counters.length && !reduce && 'IntersectionObserver' in window) {
+        const cio = new IntersectionObserver(
+          (entries) => {
+            for (const en of entries) {
+              if (en.isIntersecting) {
+                animateCount(en.target);
+                cio.unobserve(en.target);
+              }
+            }
+          },
+          { threshold: 0.6 }
+        );
+        for (const el of counters) cio.observe(el);
+      }
+    </script>
   </body>
 </html>

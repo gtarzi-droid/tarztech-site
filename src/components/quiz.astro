@@ -1,0 +1,216 @@
+---
+// Listening quiz over the curated approved demo content (public/demo/demo.json).
+// Two modes: hear the word → pick its English meaning, or → pick its Syriac spelling.
+const ROUND = 8;
+---
+
+<section class="quiz" data-questions={ROUND} data-reveal>
+  <div class="quiz-head">
+    <h3>Can you hear it?</h3>
+    <div class="quiz-modes" role="group" aria-label="Quiz mode">
+      <button class="quiz-mode" type="button" data-mode="en" aria-pressed="true">Hear → meaning</button>
+      <button class="quiz-mode" type="button" data-mode="syr" aria-pressed="false">Hear → Syriac</button>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="quiz-progress" aria-hidden="true"></div>
+    <p class="quiz-score">Score <b class="qs-score">0</b> · streak <b class="qs-streak">0</b> · best <b class="qs-best">0</b></p>
+
+    <div class="quiz-stage">
+      <button class="quiz-play play-btn" type="button">▶ Play the word</button>
+      <p class="quiz-prompt" hidden></p>
+      <div class="quiz-options"></div>
+      <p class="quiz-feedback" role="status" hidden></p>
+      <button class="quiz-next btn" type="button" hidden>Next word →</button>
+    </div>
+
+    <div class="quiz-done" hidden>
+      <p class="quiz-result"></p>
+      <button class="quiz-again btn primary" type="button">Play again</button>
+    </div>
+  </div>
+
+  <p class="demo-note">
+    Questions come from the same approved dictionary content as the demo above — every
+    answer has real audio. The voice is a <b>synthetic Syriac voice</b> made from
+    Deacon Albert Tarzi’s recorded readings.
+  </p>
+</section>
+
+<script>
+  const root = document.querySelector('.quiz');
+  if (root) {
+    const ROUND = Number(root.dataset.questions || 8);
+    const progress = root.querySelector('.quiz-progress');
+    const scoreEl = root.querySelector('.qs-score');
+    const streakEl = root.querySelector('.qs-streak');
+    const bestEl = root.querySelector('.qs-best');
+    const playBtn = root.querySelector('.quiz-play');
+    const promptEl = root.querySelector('.quiz-prompt');
+    const optionsEl = root.querySelector('.quiz-options');
+    const feedbackEl = root.querySelector('.quiz-feedback');
+    const nextBtn = root.querySelector('.quiz-next');
+    const doneEl = root.querySelector('.quiz-done');
+    const resultEl = root.querySelector('.quiz-result');
+    const againBtn = root.querySelector('.quiz-again');
+    const modeBtns = [...root.querySelectorAll('.quiz-mode')];
+
+    let mode = 'en';
+    let all = [];
+    let queue = [];
+    let idx = 0;
+    let score = 0;
+    let streak = 0;
+    let best = 0;
+    let answered = false;
+    let currentAudio = null;
+
+    try { best = Number(localStorage.getItem('tarz-quiz-best') || 0); } catch {}
+    bestEl.textContent = String(best);
+
+    fetch('/demo/demo.json')
+      .then((r) => r.json())
+      .then((data) => {
+        all = [...data.words, ...data.phrases].filter((w) => w.c && w.s && w.e);
+        startRound();
+      })
+      .catch(() => { resultEl.textContent = 'Could not load the word list.'; });
+
+    const shortGloss = (e) => e.split(/[;,]/)[0].trim() || e.trim();
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startRound() {
+      queue = shuffle(all).slice(0, ROUND);
+      idx = 0; score = 0; streak = 0;
+      scoreEl.textContent = '0'; streakEl.textContent = '0';
+      doneEl.hidden = true;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      const q = queue[idx];
+      feedbackEl.hidden = true;
+      nextBtn.hidden = true;
+      promptEl.hidden = true;
+      optionsEl.textContent = '';
+      playBtn.hidden = false;
+      progress.textContent = `Word ${idx + 1} of ${queue.length}`;
+
+      // Distractors: other entries with distinct displayed answers.
+      const keyOf = (w) => (mode === 'en' ? shortGloss(w.e) : w.s);
+      const correct = keyOf(q);
+      const seen = new Set([correct.toLowerCase()]);
+      const distractors = [];
+      for (const w of shuffle(all)) {
+        const k = keyOf(w);
+        if (!k || seen.has(k.toLowerCase())) continue;
+        seen.add(k.toLowerCase());
+        distractors.push(k);
+        if (distractors.length === 3) break;
+      }
+      const options = shuffle([correct, ...distractors]);
+      for (const opt of options) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt' + (mode === 'syr' ? ' syr' : '');
+        b.textContent = opt;
+        b.addEventListener('click', () => answer(b, opt === correct, q));
+        optionsEl.append(b);
+      }
+    }
+
+    function answer(btn, correct, q) {
+      if (answered) return;
+      answered = true;
+      for (const b of optionsEl.children) b.disabled = true;
+      if (correct) {
+        btn.classList.add('correct');
+        score++; streak++;
+        if (streak > best) {
+          best = streak;
+          try { localStorage.setItem('tarz-quiz-best', String(best)); } catch {}
+          bestEl.textContent = String(best);
+          confetti();
+        }
+        feedbackEl.textContent = '✓ ' + shortGloss(q.e);
+      } else {
+        btn.classList.add('wrong');
+        streak = 0;
+        for (const b of optionsEl.children) {
+          if (b.textContent === (mode === 'en' ? shortGloss(q.e) : q.s)) b.classList.add('correct');
+        }
+        feedbackEl.textContent = 'Not quite — the answer is highlighted.';
+      }
+      scoreEl.textContent = String(score);
+      streakEl.textContent = String(streak);
+      feedbackEl.hidden = false;
+      nextBtn.hidden = false;
+      nextBtn.focus();
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (!queue[idx]) return;
+      if (currentAudio) currentAudio.pause();
+      currentAudio = new Audio('/demo/audio/' + queue[idx].c);
+      playBtn.hidden = true;
+      promptEl.hidden = false;
+      promptEl.textContent = mode === 'syr'
+        ? 'Which Syriac spelling did you hear?'
+        : 'Which meaning did you hear?';
+      currentAudio.play().catch(() => { playBtn.hidden = false; promptEl.hidden = true; });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      idx++;
+      if (idx >= queue.length) {
+        progress.textContent = '';
+        doneEl.hidden = false;
+        nextBtn.hidden = true;
+        const verdict = score === queue.length ? 'Perfect ear! 🎉'
+          : score >= queue.length * 0.7 ? 'Nice — you know your Syriac.'
+          : 'Keep listening — the words will stick.';
+        resultEl.textContent = `You heard ${score} of ${queue.length} correctly. ${verdict}`;
+        againBtn.focus();
+      } else showQuestion();
+    });
+
+    againBtn.addEventListener('click', startRound);
+
+    for (const mb of modeBtns) {
+      mb.addEventListener('click', () => {
+        if (mb.dataset.mode === mode) return;
+        mode = mb.dataset.mode;
+        for (const b of modeBtns) b.setAttribute('aria-pressed', String(b === mb));
+        startRound();
+      });
+    }
+
+    // Small celebratory burst — CSS-animated spans, cleaned up afterwards.
+    function confetti() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#a8792c', '#24346e', '#8fa2e8', '#d0a35c', '#7a9e7e'];
+      const host = document.createElement('div');
+      host.className = 'confetti-host';
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('span');
+        p.style.left = Math.random() * 100 + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = Math.random() * 0.25 + 's';
+        p.style.transform = `rotate(${Math.random() * 360}deg)`;
+        host.append(p);
+      }
+      root.append(host);
+      setTimeout(() => host.remove(), 1600);
+    }
+  }
+</script>

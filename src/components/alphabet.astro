@@ -1,0 +1,146 @@
+---
+// The 22 West Syriac (Serto) letters — same set, order and phonetic values as
+// the Serto keyboard app (ios/Keyboard/SyriacLayout.swift, read-only source).
+const letters = [
+  { ch: 'ܐ', name: 'Alaph',   tr: 'a'  },
+  { ch: 'ܒ', name: 'Beth',    tr: 'b'  },
+  { ch: 'ܓ', name: 'Gamal',   tr: 'g'  },
+  { ch: 'ܕ', name: 'Dalath',  tr: 'd'  },
+  { ch: 'ܗ', name: 'He',      tr: 'h'  },
+  { ch: 'ܘ', name: 'Waw',     tr: 'w'  },
+  { ch: 'ܙ', name: 'Zain',    tr: 'z'  },
+  { ch: 'ܚ', name: 'Heth',    tr: 'ḥ' },
+  { ch: 'ܛ', name: 'Teth',    tr: 'ṭ'  },
+  { ch: 'ܝ', name: 'Yodh',    tr: 'y'  },
+  { ch: 'ܟ', name: 'Kaph',    tr: 'k'  },
+  { ch: 'ܠ', name: 'Lamadh',  tr: 'l'  },
+  { ch: 'ܡ', name: 'Mim',     tr: 'm'  },
+  { ch: 'ܢ', name: 'Nun',     tr: 'n'  },
+  { ch: 'ܣ', name: 'Semkath', tr: 's'  },
+  { ch: 'ܥ', name: 'E',       tr: 'ʿ' },
+  { ch: 'ܦ', name: 'Pe',      tr: 'p'  },
+  { ch: 'ܨ', name: 'Sadhe',   tr: 'ṣ'  },
+  { ch: 'ܩ', name: 'Qaph',    tr: 'q'  },
+  { ch: 'ܪ', name: 'Rish',    tr: 'r'  },
+  { ch: 'ܫ', name: 'Shin',    tr: 'š'  },
+  { ch: 'ܬ', name: 'Taw',     tr: 't'  },
+];
+---
+
+<section class="alpha" data-reveal>
+  <h3>Learn the letters</h3>
+  <p class="alpha-lede">
+    Tap any letter of the 22-letter Serto alphabet to see it large, with an example word
+    you can hear. Syriac is written right-to-left and is cursive — letters connect
+    inside words, exactly as the Serto Urhoy typeface shapes them.
+  </p>
+  <div class="alpha-grid" role="tablist" aria-label="Syriac alphabet">
+    {letters.map((l) => (
+      <button class="alpha-key" type="button" data-ch={l.ch} data-name={l.name} data-tr={l.tr} aria-label={`${l.name} (${l.tr})`}>
+        <span class="syr">{l.ch}</span>
+        <span class="tr">{l.tr}</span>
+      </button>
+    ))}
+  </div>
+  <div class="alpha-detail" aria-live="polite">
+    <div class="alpha-big syr" aria-hidden="true">ܐ</div>
+    <div class="alpha-info">
+      <p class="alpha-name">Tap a letter to begin</p>
+      <p class="alpha-example" hidden>
+        <span class="syr ex-syr"></span>
+        <span class="ex-translit"></span>
+        <span class="ex-en"></span>
+        <span class="ar ex-ar" dir="rtl"></span>
+      </p>
+      <button class="play-btn ex-play" type="button" hidden>▶ Hear the word</button>
+      <p class="alpha-note" hidden>Example word from the approved dictionary content</p>
+    </div>
+  </div>
+  <p class="demo-note">
+    Example words are approved dictionary entries; the voice is a <b>synthetic Syriac voice</b>
+    made from Deacon Albert Tarzi’s recorded readings.
+  </p>
+</section>
+
+<script>
+  const root = document.querySelector('.alpha');
+  if (root) {
+    const grid = root.querySelector('.alpha-grid');
+    const big = root.querySelector('.alpha-big');
+    const nameEl = root.querySelector('.alpha-name');
+    const exEl = root.querySelector('.alpha-example');
+    const playBtn = root.querySelector('.ex-play');
+    const noteEl = root.querySelector('.alpha-note');
+    const exSyr = root.querySelector('.ex-syr');
+    const exTranslit = root.querySelector('.ex-translit');
+    const exEn = root.querySelector('.ex-en');
+    const exAr = root.querySelector('.ex-ar');
+
+    // Same mark-stripping as the demo widget: entries store vocalized Syriac,
+    // letters are bare base characters.
+    const stripMarks = (s) =>
+      [...(s || '')]
+        .filter((c) => {
+          const k = c.codePointAt(0);
+          return !((k >= 0x730 && k <= 0x74a) || (k >= 0x300 && k <= 0x36f));
+        })
+        .join('')
+        .normalize('NFC');
+
+    let byLetter = new Map();
+    let currentAudio = null;
+
+    fetch('/demo/demo.json')
+      .then((r) => r.json())
+      .then((data) => {
+        const all = [...data.words, ...data.phrases];
+        for (const w of all) {
+          const bare = stripMarks(w.s);
+          if (!bare) continue;
+          const first = [...bare][0];
+          if (!byLetter.has(first)) byLetter.set(first, []);
+          byLetter.get(first).push(w);
+        }
+      })
+      .catch(() => {});
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.alpha-key');
+      if (!btn) return;
+      for (const k of grid.querySelectorAll('.alpha-key')) k.removeAttribute('aria-pressed');
+      btn.setAttribute('aria-pressed', 'true');
+
+      const ch = btn.dataset.ch;
+      big.textContent = ch;
+      nameEl.textContent = `${btn.dataset.name} · ${btn.dataset.tr}`;
+
+      // Prefer a word that starts with this letter; fall back to one containing it.
+      const list = byLetter.get(ch) || [];
+      const bareCh = stripMarks(ch);
+      const word =
+        list.find((w) => stripMarks(w.s).startsWith(bareCh)) ||
+        list[0] ||
+        null;
+
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if (word) {
+        exEl.hidden = false;
+        playBtn.hidden = false;
+        noteEl.hidden = false;
+        exSyr.textContent = word.s;
+        exTranslit.textContent = word.t;
+        exEn.textContent = word.e;
+        exAr.textContent = word.a;
+        playBtn.onclick = () => {
+          if (currentAudio) currentAudio.pause();
+          currentAudio = new Audio('/demo/audio/' + word.c);
+          currentAudio.play();
+        };
+      } else {
+        exEl.hidden = true;
+        playBtn.hidden = true;
+        noteEl.hidden = true;
+      }
+    });
+  }
+</script>

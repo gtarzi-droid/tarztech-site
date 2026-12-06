@@ -1,4 +1,4 @@
-# tarz.cloud site rebuild — status (2026-12-04, session 4)
+# tarz.cloud site rebuild — status (2026-12-05, session 5)
 
 Goal (George approved): modern interactive multi-page site for the Tarztech apps,
 Astro static build, hosted on GitHub Pages at tarz.cloud (this repo). A curated
@@ -85,8 +85,35 @@ Findings fixed:
 - **Deploy from now on = commit + `git push origin main`.** Never run git on two machines
   at once (Nextcloud syncs `.git`).
 
+## Session 5 (2026-12-05) — interactive features (uncommitted, awaiting deploy go)
+- New components, all driven by `public/demo/demo.json` (approved entries + real clips only):
+  - `word-of-day.astro` (home, after stats): deterministic daily pick, ▶ play + "Another word",
+    synthetic-voice note; shlomo fallback if the fetch fails.
+  - `alphabet.astro` (home): 22-letter grid; tap a letter → detail panel with a real example
+    word (Serto Urhoy glyph, translit, EN + AR gloss) and ▶ play. Letter matching strips marks.
+  - `keyboard-tryout.astro` (keyboard page): static keycaps mirroring the real iOS layout
+    (`syriac-keyboard-app-and-font/ios/Keyboard/SyriacLayout.swift` — read-only source of truth),
+    vowel-mark row on dotted circles (U+25CC, Noto Sans Syriac — Serto mispositions marks),
+    grapheme-aware backspace via Intl.Segmenter, copy button, WebAudio key-click (labelled UI
+    feedback, not Syriac audio).
+  - `quiz.astro` (dictionary page): 8-word listening quiz, "Hear → meaning" / "Hear → Syriac"
+    modes, distractors from real entries, streak + best (localStorage `tarz-quiz-best`), confetti.
+- Polish: scroll reveals + count-up stats (`base.astro` end-of-body script; gated on `html.js`
+  so no-JS users see everything; reduced-motion is a no-op; in-viewport-at-load shows instantly),
+  drifting gradient Syriac glyphs in the hero (inline SVG, aria-hidden), hover/active micro-
+  interactions. `prefers-reduced-motion` block in global.css.
+- Bug fixed during verification: `.btn { display:inline-block }` beat the UA `[hidden]` rule, so
+  the quiz "Next word" button showed before answering → global `[hidden]{display:none!important}`.
+- Verified: clean build (5 pages), full-page screenshots of all pages, TEMP reveal-disable CSS
+  used for shots and removed again.
+- Environment leftovers for George (regenerable, root-owned, need sudo):
+  `sudo rm -rf node_modules/.astro-root-owned dist-root-owned`; `/tmp/claude-1000` holds ~14G of
+  old session dirs and nearly filled tmpfs once (don't delete without his go).
+- Preview: static server on http://localhost:3000 serving `dist/` (pid 711187).
+
 ## Not done (next session)
-- Nothing pending; site is live. Re-run `node scripts/build-demo.mjs` after content batches.
+- **Commit + push this session's work once George says go** (push to main = deploy).
+- Re-run `node scripts/build-demo.mjs` after content batches.
 
 ## Facts to keep true on the site
 - Audio = synthetic voice from Deacon Albert Tarzi's readings, always labelled.

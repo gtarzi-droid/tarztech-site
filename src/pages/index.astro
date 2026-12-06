@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/base.astro';
 import Demo from '../components/demo-widget.astro';
+import WordOfDay from '../components/word-of-day.astro';
+import Alphabet from '../components/alphabet.astro';
 
 const title = 'Tarztech — apps for the Syriac language';
 const description =
@@ -9,6 +11,20 @@ const description =
 
 <Layout title={title} description={description} path="/">
   <section class="hero">
+    <svg class="hero-glyphs" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="glyph-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--gold)" />
+          <stop offset="1" stop-color="var(--accent)" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#glyph-grad)">
+        <text class="glyph g1" x="60" y="300" font-size="260">ܐ</text>
+        <text class="glyph g2" x="380" y="180" font-size="170">ܫܠܳܡܳܐ</text>
+        <text class="glyph g3" x="820" y="360" font-size="230">ܢܘܗܪܐ</text>
+        <text class="glyph g4" x="1020" y="150" font-size="140">ܡܠܟܐ</text>
+      </g>
+    </svg>
     <div class="wrap">
       <div>
         <h1>Apps for the Syriac language.</h1>
@@ -33,12 +49,14 @@ const description =
   </section>
 
   <div class="stats">
-    <span><b>7,800+</b> dictionary entries</span>
-    <span><b>5,100+</b> reviewed by a fluent West Syriac reader</span>
-    <span><b>62</b> everyday phrases</span>
+    <span><b data-count="7800" data-suffix="+">7,800+</b> dictionary entries</span>
+    <span><b data-count="5100" data-suffix="+">5,100+</b> reviewed by a fluent West Syriac reader</span>
+    <span><b data-count="62">62</b> everyday phrases</span>
     <span>fully <b>offline</b></span>
     <span>free, <b>no ads</b></span>
   </div>
+
+  <WordOfDay />
 
   <section class="block">
     <div class="wrap">
@@ -83,6 +101,13 @@ const description =
   <section class="block">
     <div class="wrap">
       <Demo max={8} heading="Look up a word right here" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 class="section">The alphabet</h2>
+      <Alphabet />
     </div>
   </section>
 

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/base.astro';
 import Demo from '../components/demo-widget.astro';
+import Quiz from '../components/quiz.astro';
 
 const title = 'Syriac Dictionary — Tarztech';
 const description =
@@ -26,9 +27,9 @@ const description =
   </section>
 
   <div class="stats">
-    <span><b>7,800+</b> words</span>
-    <span><b>5,100+</b> reviewed by a fluent West Syriac reader</span>
-    <span><b>62</b> everyday phrases</span>
+    <span><b data-count="7800" data-suffix="+">7,800+</b> words</span>
+    <span><b data-count="5100" data-suffix="+">5,100+</b> reviewed by a fluent West Syriac reader</span>
+    <span><b data-count="62">62</b> everyday phrases</span>
     <span>free, <b>no ads</b>, optional tips</span>
   </div>
 
@@ -60,6 +61,12 @@ const description =
   <section class="block">
     <div class="wrap">
       <Demo max={12} heading="Try the dictionary content right here" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <Quiz />
     </div>
   </section>
 
